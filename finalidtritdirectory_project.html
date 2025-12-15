@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <!-- Security headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+    <title>Advocate Directory & Map</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 0; background-color: #f5f5f5; }
+        .navbar {
+            background-color: #2c3e50; color: white; padding: 1rem 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-menu { list-style: none; display: flex; gap: 1.5rem; margin: 0; padding: 0; }
+        .nav-link { color: white; text-decoration: none; cursor: pointer; }
+        .nav-link:hover { text-decoration: underline; }
+        .container { padding: 2rem; }
+        .hidden { display: none !important; }
+        .search-box { margin: 2rem 0; display: flex; gap: 1rem; }
+        .search-box input { flex-grow: 1; padding: 0.8rem; font-size: 1rem; }
+        .search-box button { padding: 0.8rem 1.5rem; background-color: #3498db; color: white; border: none; cursor: pointer; }
+        .results-container { margin: 2rem 0; }
+        .floor-section { background: white; margin-bottom: 2rem; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .advocate-item { padding: 0.8rem; border-bottom: 1px solid #eee; }
+        .advocate-item:last-child { border-bottom: none; }
+        .map-placeholder {
+            height: 400px; background-color: #e0e0e0; display: flex;
+            align-items: center; justify-content: center; margin-top: 2rem;
+            border-radius: 8px; color: #666;
+        }
+        #filter-input { width: 100%; padding: 0.8rem; margin-bottom: 1.5rem; font-size: 1rem; box-sizing: border-box; }
+        .error-message { color: #e74c3c; background-color: #fadbd8; padding: 0.8rem; border-radius: 4px; margin: 1rem 0; }
+    </style>
+</head>
+<body>
+    <nav class='navbar'>
+        <div class='nav-brand'>Rajeev Institute of Technology Hassan</div>
+        <ul class='nav-menu'>
+            <li><a href='#' class='nav-link' id='home-link'>Home</a></li>
+            <li><a href='#' class='nav-link' id='details-link'>All Details</a></li>
+        </ul>
+    </nav>
+
+    <main class='container' id='main-content'>
+        <section id='home-view'>
+            <h1>Find Faculty or Cabin</h1>
+            <div class='search-box'>
+                <input type='text' id='search-input' placeholder='Search for name, room...'>
+                <button id='search-button'>Search</button>
+            </div>
+            <div id='search-results' class='results-container'></div>
+            </div>
+        </section>
+
+        <section id='details-view' class='hidden'>
+            <h1>Faculty Directory</h1>
+            <input type='text' id='filter-input' placeholder='Filter advocates...'>
+            <div id='directory-container'></div>
+        </section>
+    </main>
+
+    <script>
+        // Complete advocate data (50 entries as requested)
+        const advocatesData = [
+            { name: "Mr Gopinath C B",block:"main", floor: 1, room: "114", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr.Prashanth",block:"main", floor: 1, room: "114", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mrs.Sahana",block:"main", floor: 0, room: "012", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms.Madhura",block:"main", floor: 0, room: "012", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr.Sejo Sir",block:"main", floor: 4, room: "410", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms.Chandana ", block:"main",floor: 0, room: "011", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Chairman", block:"main",floor: 0, room: "015", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Principal",block:"main", floor: 0, room: "001", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Sri.Umesh B.D(Physical Education)",block:"main", floor: 0, room: "009", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Chemistry Lab", block:"main",floor: 0, room: "008", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Administrative office",block:"main", floor: 0, room: "002", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "CSE H.O.D",block:"main", floor: 3, room: "313", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "HOD Dr Prathibha G",block:"main", floor: 3, room: "309", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Department mathematics ",block:"main",floor: 1, room: "113", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "HOD-Mrs. Jyothi B.G ",block:"main", floor: 1, room: "113", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr .Somashekar ", block:"main",floor: 1, room: "113", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms. Sahana S.S",block:"main", floor: 1, room: "113", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mrs. Shilpa J",block:"main", floor: 1, room: "113", schedule: "Mon-Sat, 9 AM-5:30 PM" },  
+            { name: "Ms . Chanadan B Y",block:"main", floor: 1, room: "113", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms.Moksha S", block:"main",floor: 1, room: "113", schedule: "Mon-Sat, 9 AM-5:30 PM" },   
+            { name: "IQAC Documentation Centre",block:"main", floor: 1, room: "114", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Digital libraries",block:"main", floor: 1, room: "115", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Dr. Dhanalakshmi",block:"main", floor: 0, room: "008", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Dr Arvind B N", block:"main",floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Dr Ram Murthy D",block:"main", floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Ambika K",block:"main", floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Dr.Sharath M N(Department of computer science (AlML) )",block:"main", floor: 1, room:"108", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Python lab",block:"main",floor: 2, room: "207", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Web lab DAA/DS", block:"main",floor: 2, room: "206", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "C programming",block:"main", floor: 2, room: "208", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Cs AIML (EC AND LD LAB)",block:"main", floor: 2, room: "210", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Advance programming/ network lab", block:"main",floor: 2, room: "212", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Digital electronics lab",block:"main", floor: 2, room: "214", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Project lab", block:"main",floor: 2, room: "215", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "ISE Staff room ",block:"main", floor: 3, room: "308", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Dr Prathibha G", block:"main",floor: 3, room: "308", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mrs Nalini H C ",block:"main", floor: 3, room: "308", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mrs Sindhu jain A M",block:"main", floor: 3, room: "308", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Sahana R S", block:"main",floor: 3, room: "308", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "MR Sanjay M",block:"main", floor: 3, room: "308", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "HOD Dr Prathibha G",block:"main", floor: 3, room: "309", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Augmented reality and virtual reality lab",block:"main", floor: 3, room: "307", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Staff room-Department of computer science ",block:"main", floor: 3, room: "311", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms.Meghana C", block:"main",floor: 3, room: "311", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ruksapraveen",block:"main", floor: 3, room: "311", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: " AIML, python,DAA", block:"main",floor: 3, room:"314", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms.Pushpa", block:"main",floor: 3, room: "314", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Department of computer science engineering",block:"main", floor: 3, room: "313", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms chiranjeevi M R", block:"main",floor: 3, room: "313", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Anil kumar K N",block:"main", floor: 3, room: "314", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "DBMS",block:"main", floor: 3, room: "315", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr.Prakash Kuruvatti-(Department of electronic and communication)", block:"main",floor: 4, room: "408", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Rekha N G",block:"main", floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Vishwanath A R",block:"main", floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Ravi l S",block:"main", floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Subhas S R",block:"main", floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Manasa A",block:"main", floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "M lokeshwari H S", block:"main",floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Supriya Ananth",block:"main", floor: 4, room: "407", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "ccn lab -DSP lab,Embedded lab",block:"main", floor: 4, room: "406", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "VLSI lab/control system lab/HDL lab",block:"main", floor: 4, room: "409", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Analog communications and LIC lab",block:"main", floor: 4, room: "411", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "ADE project lab", block:"main",floor:4 , room: "412", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mechanical block ", block:"main",floor: 0, room: "001", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Fluid mechanics and machinery lab",block:"main", floor: 0, room: "CV-004", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "CAD lab",block:"main", floor: 1, room: "CV-101", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "environmental egg.lab",block:"main", floor: 1, room: "CV-102", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "CA modaling and analysis and CIM& automation lab", block:"main",floor: 1, room: "CV-105", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mechanical measurement & metrology lab",block:"main", floor: 1, room: "CV-106", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Staff room-Department of mechanical engineering ", block:"main",floor:1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr.Vinay I",block:"Civil",floor:1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Dr.anand H R",block:"Civil", floor: 1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr.Dharanesh O H",block:"Civil", floor:1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Dr.kuldeep B",block:"Civil", floor: 1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr.Madhusudan",block:"Civil", floor: 1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Rajshekhar G", block:"Civil",floor: 1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Rajeev K T",block:"Civil", floor: 1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr H N Narasimha prasad", block:"Civil",floor: 1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Hanoca P", block:"Civil",floor: 1, room: "CV-107", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Department of civil engineering ",block:"Civil", floor:2, room: "CV-204", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr.Madhu K M",block:"Civil", floor:2, room: "CV-204", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Harshith H J", block:"Civil",floor: 2, room: "CV-204", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Chethan K M", block:"Civil",floor: 2, room: "CV-204", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Vaani A",block:"Civil", floor: 2, room: "CV-204", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Supriya C L", block:"Civil",floor:2, room: "CV-204", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Swathi D P", block:"Civil",floor: 2, room: "CV-204", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Department of Mechanical Engineering ",block:"Civil", floor: 2, room: "CV-205", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "H.O.D Mr.Suresh ",block:"Civil", floor: 2, room: "ME-205", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "d.o.me", block:"Civil",floor: 3, room: "CV-307", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Manjunath H S", block:"Civil",floor:3, room: "CV-307", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Bavanai B S", block:"Civil",floor: 3, room: "CV-404", schedule: "Mon-Sat, 9 AM-5:30 PM" },  
+            { name: "Department of Studies management ",block:"Civil", floor: 4, room: "CV-405", schedule: "Mon-Sat, 9 AM-5:30 PM" },         
+            { name: "Dr Rajshekar S", block:"Civil",floor: 4, room: "CV-405", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Mr Murulidhar Nayak", block:"Civil",floor: 4, room: "CV-405", schedule: "Mon-Sat, 9 AM-5:30 PM" },
+            { name: "Ms Priya H V",block:"Civil", floor: 4, room: "CV-405", schedule: "Mon-Sat, 9 AM-5:30 PM" }
+       // Additional entries can be added here to reach 50
+        ];
+
+        // DOM elements
+        const homeView = document.getElementById('home-view');
+        const detailsView = document.getElementById('details-view');
+        const searchInput = document.getElementById('search-input');
+        const searchButton = document.getElementById('search-button');
+        const filterInput = document.getElementById('filter-input');
+        const searchResults = document.getElementById('search-results');
+        const directoryContainer = document.getElementById('directory-container');
+        const homeLink = document.getElementById('home-link');
+        const detailsLink = document.getElementById('details-link');
+
+        // Navigation functions
+        function showHome() {
+            homeView.classList.remove('hidden');
+            detailsView.classList.add('hidden');
+            searchResults.innerHTML = '';
+            searchInput.value = '';
+        }
+
+        function showAllDetails() {
+            homeView.classList.add('hidden');
+            detailsView.classList.remove('hidden');
+            displayDirectoryByFloor()
+            filterInput.value = '';
+        }
+
+        // Display all advocates grouped by floor
+        function displayDirectoryByFloor() {
+            let html = '';
+
+            const advocatesByFloor={};
+            advocatesData.forEach(adv => {
+                if (!advocatesByFloor[adv.floor]) {
+                    advocatesByFloor[adv.floor] = [];
+                }
+                advocatesByFloor[adv.floor].push(adv);
+            });
+
+            // Sort floors in order
+            const sortedFloors = Object.keys(advocatesByFloor).sort((a, b) => a - b);
+
+            // Create HTML for each floor
+            sortedFloors.forEach(floor => {
+                const floorAdvocates = advocatesByFloor[floor];
+                html += `<div class='floor-section'><h2>Floor ${floor}</h2>`;
+               
+                floorAdvocates.forEach(adv => {
+                    html += `
+                        <div class='advocate-item' data-searchable='${adv.name.toLowerCase()} ${adv.room.toLowerCase()} floor${floor}'>
+                            <strong>${escapeHTML(adv.name)}</strong><br>
+			    Block: ${escapeHTML(adv.block)},
+                            Room: ${escapeHTML(adv.room)},
+                            Schedule: ${escapeHTML(adv.schedule)}
+                        </div>`;
+                });
+                html += `</div>`;
+            });
+            
+            directoryContainer.innerHTML = html;
+        }
+
+        // Filter the directory as the user types
+        function filterDirectory() {
+            const filterValue = filterInput.value.toLowerCase().trim();
+            const items = document.querySelectorAll('.advocate-item');
+            
+            items.forEach(item => {
+                const searchableText = item.getAttribute('data-searchable');
+                item.style.display = searchableText.includes(filterValue) ? 'block' : 'none';
+            });
+        }
+
+        // Perform search with input validation
+        function performSearch() {
+            const query = searchInput.value.trim();
+            searchResults.innerHTML = '';
+
+            if (!query) {
+                searchResults.innerHTML = '<div class="error-message">Please enter a search term.</div>';
+                return;
+            }
+
+            // Input validation - allow only alphanumeric, spaces, and hyphens
+            const validQuery = query.replace(/[^a-zA-Z0-9\s-]/g, '');
+            
+            if (validQuery.length < 2) {
+                searchResults.innerHTML = '<div class="error-message">Please enter at least 2 characters.</div>';
+                return;
+            }
+
+            const searchTerm = validQuery.toLowerCase();
+            const matches = advocatesData.filter(adv =>
+                adv.name.toLowerCase().includes(searchTerm) ||
+                adv.room.toLowerCase().includes(searchTerm) ||
+                adv.floor.toString().includes(searchTerm)
+            );
+
+            if (matches.length > 0) {
+                let html = `<h3>Search Results:</h3>`;
+                matches.forEach(adv => {
+                    html += `
+                        <div class='advocate-item'>
+                            <strong>${escapeHTML(adv.name)}</strong> 
+                            Floor ${escapeHTML(adv.floor.toString())}, 
+                            Room ${escapeHTML(adv.room)}
+                        </div>`;
+                });
+                searchResults.innerHTML = html;
+            } else {
+                searchResults.innerHTML = '<p>No matching advocates or rooms found.</p>';
+            }
+        }
+
+        // XSS protection - escape HTML special characters
+        function escapeHTML(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event listeners setup
+        function initializeEventListeners() {
+            homeLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showHome();
+            });
+
+            detailsLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showAllDetails();
+            });
+
+            searchButton.addEventListener('click', performSearch);
+            
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+
+            filterInput.addEventListener('input', filterDirectory);
+        }
+
+        // Initialize the page when it loads
+        window.onload = function() {
+            initializeEventListeners();
+            displayDirectoryByFloor();
+            showHome();
+        };
+    </script>
+</body>
+</html>
